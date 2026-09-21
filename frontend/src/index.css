@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Safe-area insets for iOS notched devices (iPhone X+, Dynamic Island).
+ * apple-mobile-web-app-status-bar-style: black-translucent means the status bar
+ * sits ON TOP of content — these insets push content below/above it.
+ * Use .pt-safe / .pb-safe on fixed headers and bottom navbars.
+ */
+@layer utilities {
+  .pt-safe  { padding-top:    env(safe-area-inset-top,    0px); }
+  .pb-safe  { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pl-safe  { padding-left:   env(safe-area-inset-left,   0px); }
+  .pr-safe  { padding-right:  env(safe-area-inset-right,  0px); }
+  .mt-safe  { margin-top:    env(safe-area-inset-top,    0px); }
+  .mb-safe  { margin-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@layer base {
+  :root {
+    /* iOS safe-area as CSS custom properties for use in arbitrary CSS */
+    --safe-area-top:    env(safe-area-inset-top,    0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-left:   env(safe-area-inset-left,   0px);
+    --safe-area-right:  env(safe-area-inset-right,  0px);
+
+    /* ─── Sage Garden: Warm Olive + Earthy Sand + Terracotta ─── */
+
+    /* Backgrounds */
+    --background: 44 35% 96.5%;      /* warm parchment   #F6F1E7 */
+    --foreground: 26 20% 13%;        /* warm charcoal    #261E15 */
+
+    --card: 40 40% 99%;              /* barely-warm white #FDFCF8 */
+    --card-foreground: 26 20% 13%;
+
+    --popover: 40 40% 99%;
+    --popover-foreground: 26 20% 13%;
+
+    /* Primary: Sage Olive */
+    --primary: 88 32% 38%;           /* #516E30 — rich muted sage */
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary: Warm Sand */
+    --secondary: 42 28% 90%;         /* #E8DFCA */
+    --secondary-foreground: 26 12% 28%;
+
+    --muted: 42 22% 90%;
+    --muted-foreground: 36 12% 38%;  /* warm brown-gray — WCAG AA safe */
+
+    /* Accent: Dusty Terracotta (used sparingly) */
+    --accent: 22 40% 52%;            /* #A3623A */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 65% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 40 18% 85%;            /* #DDD5C2 */
+    --input: 40 18% 85%;
+    --ring: 88 32% 38%;
+
+    /* 16px base — premium, never boxy */
+    --radius: 1rem;
+
+    --sidebar-bg: 44 32% 97%;
+    --sidebar-border: 40 18% 88%;
+  }
+
+  .dark {
+    --background: 28 18% 7%;         /* #140F09 deep warm dark */
+    --foreground: 44 28% 92%;        /* #EDE5D4 warm cream */
+
+    --card: 28 15% 10.5%;            /* #1C1510 */
+    --card-foreground: 44 28% 92%;
+
+    --popover: 28 15% 10.5%;
+    --popover-foreground: 44 28% 92%;
+
+    --primary: 88 38% 54%;           /* #6B9445 lighter sage */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 28 12% 16%;
+    --secondary-foreground: 44 20% 78%;
+
+    --muted: 28 10% 16%;
+    --muted-foreground: 38 12% 60%;
+
+    --accent: 22 35% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 60% 35%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 30 10% 18%;
+    --input: 30 10% 18%;
+    --ring: 88 38% 54%;
+
+    --sidebar-bg: 28 20% 5.5%;
+    --sidebar-border: 30 10% 15%;
+  }
+
+  * { @apply border-border; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Warm scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(88 32% 38% / 0.4);
+  }
+
+  *:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.55);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  h1, h2, h3, h4, h5, h6 { @apply font-semibold tracking-tight; }
+}
+
+@layer components {
+  /* ── Semantic badge classes ── */
+  .badge-pending    { @apply bg-sky-50    text-sky-700    border-sky-200    dark:bg-sky-950    dark:text-sky-300    dark:border-sky-800; }
+  .badge-completed  { @apply bg-green-50  text-green-700  border-green-200  dark:bg-green-950  dark:text-green-400  dark:border-green-800; }
+  .badge-overdue    { @apply bg-red-50    text-red-700    border-red-200    dark:bg-red-950    dark:text-red-400    dark:border-red-800; }
+  .badge-snoozed    { @apply bg-amber-50  text-amber-700  border-amber-200  dark:bg-amber-950  dark:text-amber-400  dark:border-amber-800; }
+  .badge-archived   { @apply bg-stone-50  text-stone-500  border-stone-200  dark:bg-stone-900  dark:text-stone-400; }
+  .badge-in-progress { @apply bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950 dark:text-orange-400 dark:border-orange-800; }
+
+  /* Priority stripes */
+  .priority-high   { @apply border-l-red-500; }
+  .priority-medium { @apply border-l-amber-400; }
+  .priority-low    { @apply border-l-stone-300 dark:border-l-stone-600; }
+}
+
+@layer utilities {
+  /* ── Sage Olive → Deep Forest → Warm Amber brand gradient ── */
+  .bg-brand-gradient {
+    background: linear-gradient(135deg, #5E7A3C 0%, #476128 50%, #8B6325 100%);
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, #5E7A3C 0%, #6e8942 50%, #8B6325 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Hero background — earthy radial blooms */
+  .hero-gradient {
+    background:
+      radial-gradient(ellipse at 68% 22%, hsl(88 32% 38% / 0.10) 0%, transparent 56%),
+      radial-gradient(ellipse at 22% 78%, hsl(22 40% 52% / 0.08) 0%, transparent 50%),
+      hsl(var(--background));
+  }
+  .dark .hero-gradient {
+    background:
+      radial-gradient(ellipse at 68% 22%, hsl(88 38% 54% / 0.15) 0%, transparent 56%),
+      radial-gradient(ellipse at 22% 78%, hsl(22 35% 45% / 0.10) 0%, transparent 50%),
+      hsl(var(--background));
+  }
+
+  /* Glass — warm parchment tint */
+  .glass {
+    background: rgba(253, 250, 243, 0.82);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(220, 210, 185, 0.65);
+  }
+  .dark .glass {
+    background: rgba(22, 16, 10, 0.82);
+    border: 1px solid rgba(200, 180, 140, 0.08);
+  }
+
+  /* Skeleton loader — warm tinted */
+  .skeleton { @apply animate-pulse rounded-xl bg-secondary; }
+
+  /* Float animation */
+  .animate-float      { animation: float 5s ease-in-out infinite; }
+  .animate-float-slow { animation: float 7s ease-in-out infinite; }
+
+  /* Animation delays */
+  .delay-200  { animation-delay: 0.2s; }
+  .delay-400  { animation-delay: 0.4s; }
+  .delay-600  { animation-delay: 0.6s; }
+  .delay-1000 { animation-delay: 1s; }
+
+  /* Scrollbar hide */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Premium section divider */
+  .divider {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-border to-transparent;
+  }
+
+  /* Warm stat card accent corner */
+  .stat-glow {
+    @apply absolute -right-6 -top-6 h-28 w-28 rounded-full opacity-50 blur-2xl;
+  }
+}
+
+/* ── Keyframes ──────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-12px); }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes shimmer {
+  from { background-position: -200% center; }
+  to   { background-position:  200% center; }
+}

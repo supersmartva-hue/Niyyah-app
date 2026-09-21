@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  overdue
+  archived
+}
+
+enum ReminderType {
+  one_time
+  daily
+  weekly
+  monthly
+  custom
+}
+
+enum ReminderStatus {
+  pending
+  completed
+  snoozed
+  skipped
+}
+
+enum HabitFrequency {
+  daily
+  weekly
+  monthly
+}
+
+enum GoalStatus {
+  active
+  completed
+  paused
+  cancelled
+}
+
+enum GoalCategory {
+  islamic
+  productivity
+  health
+  education
+  personal
+  other
+}
+
+// ─── Core Models ──────────────────────────────────────────────────────────────
+
+model User {
+  id                String   @id @default(uuid())
+  firebaseUid       String   @unique
+  name              String?
+  email             String   @unique
+  avatarUrl         String?
+  timezone          String   @default("UTC")
+  country           String?
+  city              String?
+  latitude          Float?
+  longitude         Float?
+  language          String   @default("en")
+  theme             String   @default("light")
+  prayerEnabled     Boolean  @default(true)
+  notificationPrefs Json     @default("{}")
+  productivityPrefs Json     @default("{}")
+  isPremium         Boolean  @default(false)
+  premiumExpiresAt  DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  categories           Category[]
+  tasks                Task[]
+  reminders            Reminder[]
+  prayerSettings       PrayerSettings?
+  pushSubscriptions    PushSubscription[]
+  taskReminderDefaults TaskReminderDefaults?
+  prayerLogs           PrayerLog[]
+  habits               Habit[]
+  habitEntries         HabitEntry[]
+  quranLogs            QuranLog[]
+  dhikrSessions        DhikrSession[]
+  goals                Goal[]
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  color     String   @default("#6366f1")
+  icon      String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  tasks Task[]
+
+  @@unique([userId, name])
+}
+
+model Task {
+  id                String       @id @default(uuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title             String
+  description       String?
+  categoryId        String?
+  category          Category?    @relation(fields: [categoryId], references: [id])
+  priority          TaskPriority @default(medium)
+  dueDate           DateTime?
+  dueTime           String?
+  estimatedDuration Int?
+  notes             String?
+  tags              String[]     @default([])
+  status            TaskStatus   @default(pending)
+  archivedAt        DateTime?
+  completedAt       DateTime?
+  // Recurring task fields
+  isRecurring       Boolean      @default(false)
+  recurrenceRule    String?      // "daily" | "weekly" | "monthly" | "weekdays"
+  recurrenceEnd     DateTime?
+  parentTaskId      String?
+  parentTask        Task?        @relation("TaskChildren", fields: [parentTaskId], references: [id])
+  childTasks        Task[]       @relation("TaskChildren")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  reminders   Reminder[]
+  checkpoints ReminderCheckpoint[]
+
+  @@index([userId, status])
+  @@index([userId, dueDate])
+}
+
+model Reminder {
+  id                    String         @id @default(uuid())
+  userId                String
+  user                  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId                String?
+  task                  Task?          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title                 String
+  type                  ReminderType   @default(one_time)
+  triggerAt             DateTime
+  status                ReminderStatus @default(pending)
+  enabled               Boolean        @default(true)
+  snoozedUntil          DateTime?
+  repeatEnabled         Boolean        @default(false)
+  repeatIntervalMinutes Int            @default(10)
+  maxRetries            Int            @default(5)
+  retryCount            Int            @default(0)
+  defaultSnoozeDuration Int            @default(10)
+  notificationSound     String         @default("default")
+  vibrationEnabled      Boolean        @default(true)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  checkpoints ReminderCheckpoint[]
+
+  @@index([userId, status])
+  @@index([userId, triggerAt])
+}
+
+model ReminderCheckpoint {
+  id          String    @id @default(uuid())
+  taskId      String?
+  task        Task?     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reminderId  String?
+  reminder    Reminder? @relation(fields: [reminderId], references: [id], onDelete: Cascade)
+  offsetLabel String
+  scheduledAt DateTime
+  fired       Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([scheduledAt, fired])
+}
+
+model PrayerSettings {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled               Boolean  @default(true)
+  calculationMethod     String   @default("MWL")
+  notificationType      String   @default("sound")
+  reminderOffsetMinutes Int      @default(10)
+  timeFormat            String   @default("12h")
+  repeatEnabled         Boolean  @default(false)
+  repeatIntervalMinutes Int      @default(15)
+  maxRetries            Int      @default(3)
+  snoozeDuration        Int      @default(10)
+  vibrationEnabled      Boolean  @default(true)
+  autoUpdateEnabled     Boolean  @default(true)
+  azanEnabled           Boolean  @default(false)
+  azanVoice             String   @default("default")
+  updatedAt             DateTime @updatedAt
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model TaskReminderDefaults {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminderBeforeMinutes Int      @default(30)
+  repeatEnabled         Boolean  @default(false)
+  repeatIntervalMinutes Int      @default(10)
+  maxRetries            Int      @default(3)
+  snoozeDuration        Int      @default(10)
+  notificationSound     String   @default("default")
+  vibrationEnabled      Boolean  @default(true)
+  updatedAt             DateTime @updatedAt
+}
+
+// ─── Prayer Tracking ──────────────────────────────────────────────────────────
+
+model PrayerLog {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prayerName String   // Fajr | Dhuhr | Asr | Maghrib | Isha
+  date       String   // YYYY-MM-DD
+  prayedAt   DateTime @default(now())
+  isOnTime   Boolean  @default(true)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, prayerName, date])
+  @@index([userId, date])
+}
+
+// ─── Habits ───────────────────────────────────────────────────────────────────
+
+model Habit {
+  id          String         @id @default(uuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  icon        String         @default("⭐")
+  color       String         @default("#516E30")
+  frequency   HabitFrequency @default(daily)
+  targetCount Int            @default(1)
+  unit        String?        // "pages", "glasses", "minutes", etc.
+  isActive    Boolean        @default(true)
+  order       Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  entries HabitEntry[]
+
+  @@index([userId, isActive])
+}
+
+model HabitEntry {
+  id        String   @id @default(uuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String   // YYYY-MM-DD
+  count     Int      @default(1)
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@unique([habitId, date])
+  @@index([userId, date])
+}
+
+// ─── Quran Reading Tracker ────────────────────────────────────────────────────
+
+model QuranLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String   // YYYY-MM-DD
+  pages     Int      @default(0)
+  juz       Int?
+  surah     Int?
+  ayah      Int?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+// ─── Dhikr / Tasbih ──────────────────────────────────────────────────────────
+
+model DhikrSession {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dhikrType String   // SubhanAllah | Alhamdulillah | AllahuAkbar | Istighfar | Custom
+  customText String?
+  count     Int      @default(0)
+  target    Int      @default(33)
+  date      String   // YYYY-MM-DD
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+// ─── Goals ────────────────────────────────────────────────────────────────────
+
+model Goal {
+  id           String       @id @default(uuid())
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  category     GoalCategory @default(personal)
+  targetDate   DateTime?
+  targetValue  Int?
+  currentValue Int          @default(0)
+  unit         String?
+  status       GoalStatus   @default(active)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([userId, status])
+}
