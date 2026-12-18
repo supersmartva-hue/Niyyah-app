@@ -1,3 +1,69 @@
+# Niyyah — One App for Deen and Daily Life
+
+An all-in-one Islamic productivity and spiritual companion combining Salaat prayer times and Qibla compass, tasks and goals, smart reminders, habit and Dhikr tracking, and a Quran reading log, as a web + mobile PWA.
+
+## Why I Built It
+
+I was tired of switching between five different apps to manage my daily routine and stay consistent with my prayers, so I designed one clean workspace to bring deen and day together.
+
+## Features
+
+- Prayer times and Qibla compass
+- Tasks and goals
+- Smart reminders
+- Habit and Dhikr tracking
+- Quran reading log
+- Dark mode
+- Web + mobile PWA
+
+## Tech Stack
+
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Firebase, vite-plugin-pwa
+- **Backend:** Node.js, Express, TypeScript, Prisma, PostgreSQL, Firebase Admin, web-push, Zod
+
+## Project Structure
+
+- `frontend/` — React + TypeScript PWA (Vite + Tailwind CSS)
+- `backend/` — Node.js + Express + TypeScript API (Prisma + Firebase Admin)
+
+## How to Run Locally
+
+Copy the example environment files and set your own values:
+
+```bash
+cp frontend/.env.example frontend/.env
+cp backend/.env.example backend/.env
+```
+
+Never commit a `.env` file.
+
+Start the backend:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Start the frontend in a separate terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## Author
+
+Nadia Mahak
+
+- Portfolio: https://portfolio-seven-flax-61.vercel.app
+- GitHub: https://github.com/supersmartva-hue
+
+---
+
+## Project Specification
+
 # Smart Productivity & Salah Reminder Platform
 
 ## Project Vision
